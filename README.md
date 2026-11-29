@@ -138,8 +138,8 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 | Role | Email | Password | Organization / Notes |
 | :--- | :--- | :--- | :--- |
 | **System Admin** | `admin@animalrescue.local` | `AdminPass123!` | Full oversight, partner verification & audit logs |
-| **Lead Coordinator** | `coordinator1@animalrescue.local` | `CoordPass123!` | Rohan Shinde (triage queue, assign, close) |
-| **Triage Coordinator**| `coordinator2@animalrescue.local` | `CoordPass123!` | Ananya Deshmukh (duplicate resolution, referrals) |
+| **Lead Coordinator** | `coordinator1@animalrescue.local` | `CoordPass123!` |  (triage queue, assign, close) |
+| **Triage Coordinator**| `coordinator2@animalrescue.local` | `CoordPass123!` |  (duplicate resolution, referrals) |
 | **Partner (Karma)** | `karma@animalrescue.local` | `PartnerPass123!` | Karma Foundation (Aundh, Pune) |
 | **Partner (Hope)** | `hopeforpaws@animalrescue.local` | `PartnerPass123!` | Hope For Paws (Baner/Pashan, Pune) |
 | **Partner (Paws)** | `pawstrust@animalrescue.local` | `PartnerPass123!` | Paws Trust (Bopodi, Pune) |
