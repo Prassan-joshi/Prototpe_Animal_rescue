@@ -1,5 +1,6 @@
 import "./globals.css";
 import type { Metadata } from "next";
+import ChatBot from "@/components/ChatBot";
 
 export const metadata: Metadata = {
   title: "Animal Rescue Assistant",
@@ -13,8 +14,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="min-h-screen flex flex-col bg-bg text-ink">
+      <body className="min-h-screen flex flex-col bg-bg text-ink relative">
         {children}
+        <ChatBot />
       </body>
     </html>
   );

@@ -22,7 +22,6 @@ export default function StaffSidebar({
   if (role === "Coordinator") {
     navItems = [
       { label: "Cases", href: "/coordinator" },
-      { label: "Partners", href: "/coordinator/partners" },
       { label: "Duplicates", href: "/coordinator?duplicates=true", badge: duplicateCount },
       { label: "Map view", href: "/coordinator/map" },
     ];
