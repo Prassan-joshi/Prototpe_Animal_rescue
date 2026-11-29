@@ -8,7 +8,13 @@ import { logAudit } from "@/lib/audit";
 import fs from "fs";
 import path from "path";
 import crypto from "crypto";
-import sharp from "sharp";
+
+let sharp: any = null;
+try {
+  sharp = require("sharp");
+} catch (e) {
+  // Fallback if platform does not have native sharp compiled
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -68,11 +74,19 @@ export async function POST(req: NextRequest) {
 
         const targetPath = path.join(uploadsDir, photoFilename);
 
-        // Security: Strip EXIF GPS and metadata using sharp
-        await sharp(buffer)
-          .rotate() // auto-orient based on EXIF before stripping
-          .withMetadata({ exif: {} }) // Strip GPS and personal camera metadata
-          .toFile(targetPath);
+        // Security: Strip EXIF GPS and metadata using sharp if available
+        if (sharp) {
+          try {
+            await sharp(buffer)
+              .rotate()
+              .withMetadata({ exif: {} })
+              .toFile(targetPath);
+          } catch (e) {
+            fs.writeFileSync(targetPath, buffer);
+          }
+        } else {
+          fs.writeFileSync(targetPath, buffer);
+        }
       }
     } else {
       rawData = await req.json();

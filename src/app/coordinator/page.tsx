@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { Suspense, useState, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import StaffSidebar from "@/components/StaffSidebar";
 import { Loader2 } from "lucide-react";
 
-export default function CoordinatorDashboard() {
+function CoordinatorContent() {
   const searchParams = useSearchParams();
   const duplicatesFilter = searchParams.get("duplicates") === "true";
 
@@ -46,12 +46,9 @@ export default function CoordinatorDashboard() {
 
   return (
     <div className="min-h-screen flex bg-bg text-ink">
-      {/* Dark green sidebar */}
       <StaffSidebar role="Coordinator" activeItem={duplicatesFilter ? "Duplicates" : "Cases"} duplicateCount={stats.duplicates} />
 
-      {/* Main Content Area */}
       <main className="flex-1 p-8 max-w-6xl overflow-x-auto">
-        {/* Top Header */}
         <div className="flex items-center justify-between mb-8">
           <h1 className="text-[32px] font-[800] text-ink tracking-tight">
             Incoming cases
@@ -100,7 +97,7 @@ export default function CoordinatorDashboard() {
           </div>
         </div>
 
-        {/* Filters bar */}
+        {/* Filters */}
         <div className="bg-surface border border-border rounded-card p-3 mb-6 flex flex-col sm:flex-row gap-3 shadow-sm">
           <select
             value={statusFilter}
@@ -147,7 +144,7 @@ export default function CoordinatorDashboard() {
           </form>
         </div>
 
-        {/* Cases Table */}
+        {/* Table */}
         <div className="bg-surface border border-border rounded-card overflow-hidden shadow-sm">
           {loading ? (
             <div className="p-12 flex justify-center text-muted">
@@ -175,7 +172,6 @@ export default function CoordinatorDashboard() {
                     const priority = c.officialUrgency || c.urgencyLevel || "MEDIUM";
                     const isHigh = priority === "HIGH" || priority === "CRITICAL";
                     const isMed = priority === "MEDIUM";
-                    const isLow = priority === "LOW";
 
                     const isWildlife = c.category === "wildlife";
                     const isDuplicate = !!c.possibleDuplicateOf;
@@ -239,5 +235,13 @@ export default function CoordinatorDashboard() {
         </div>
       </main>
     </div>
+  );
+}
+
+export default function CoordinatorDashboard() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-bg"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>}>
+      <CoordinatorContent />
+    </Suspense>
   );
 }

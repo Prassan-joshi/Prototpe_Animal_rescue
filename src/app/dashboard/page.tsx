@@ -1,34 +1,24 @@
-"use client";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { redirect } from "next/navigation";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
-import { Loader2 } from "lucide-react";
+export const dynamic = "force-dynamic";
 
-export default function DashboardRedirect() {
-  const router = useRouter();
-  const { data: session, status } = useSession();
+export default async function DashboardPage() {
+  const session = await getServerSession(authOptions);
 
-  useEffect(() => {
-    if (status === "unauthenticated") {
-      router.push("/login");
-    } else if (status === "authenticated") {
-      const role = (session?.user as any)?.role;
-      if (role === "ADMIN") {
-        router.push("/admin");
-      } else if (role === "COORDINATOR") {
-        router.push("/coordinator");
-      } else if (role === "PARTNER") {
-        router.push("/partner");
-      } else {
-        router.push("/");
-      }
-    }
-  }, [status, session, router]);
+  if (!session?.user) {
+    redirect("/login");
+  }
 
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-bg">
-      <Loader2 className="w-8 h-8 animate-spin text-primary" />
-    </div>
-  );
+  const role = (session.user as any)?.role;
+  if (role === "ADMIN") {
+    redirect("/admin");
+  } else if (role === "COORDINATOR") {
+    redirect("/coordinator");
+  } else if (role === "PARTNER") {
+    redirect("/partner");
+  }
+
+  redirect("/");
 }
