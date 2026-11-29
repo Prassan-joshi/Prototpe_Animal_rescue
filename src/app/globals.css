@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #f7f8f5;            /* page background */
+  --surface: #ffffff;       /* top bar, cards, inputs, secondary buttons */
+  --surface-alt: #fafafa;   /* ticket summary card on confirmation page */
+  --ink: #1d2923;          /* headings, labels, body text on light */
+  --muted: #68746d;         /* paragraphs, subtitles, captions, small labels */
+  --primary: #244d3b;       /* primary buttons, logo dot, eyebrow text, progress done */
+  --primary-deep: #193b2d;  /* selected option text, ticket ID, button hover, staff sidebar */
+  --primary-tint: #eaf1ed;  /* selected option fill, tip card icon circle */
+  --success-tint: #e4f0df;  /* confirmation check badge background */
+  --border: #d9e0db;        /* card borders, dividers, top bar border */
+  --border-input: #ccd6cf;  /* unselected option/input outline */
+  --progress-off: #dce3de;  /* wizard progress inactive segments */
+  --on-primary: #ffffff;    /* text on primary buttons */
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Inter, Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom focus ring */
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary-tint);
+}
