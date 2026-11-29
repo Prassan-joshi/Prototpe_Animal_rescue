@@ -54,21 +54,14 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Right Column: Hero Image / Photo Placeholder */}
+          {/* Right Column: Hero Dog Photo */}
           <div className="lg:col-span-5 flex justify-center">
-            <div className="w-full max-w-[480px] aspect-[4/4.2] rounded-[32px] bg-[#cfdad2] border border-[#b8c7bc] flex flex-col items-center justify-center p-8 text-center text-[#2f4a3c] relative overflow-hidden shadow-sm">
-              {/* Illustrated dog silhouette watermark or friendly placeholder */}
-              <div className="w-24 h-24 mb-4 rounded-full bg-[#bdccc0] flex items-center justify-center text-[#244d3b]">
-                <svg className="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M12 21a9 9 0 100-18 9 9 0 000 18zm0 0v-4m-4-5h8m-8-4h.01M16 8h.01" />
-                </svg>
-              </div>
-              <p className="text-[17px] font-semibold text-[#233f30]">
-                [ Photo placeholder: friendly dog, close-up ]
-              </p>
-              <p className="text-[13px] text-[#4a5f51] mt-2 max-w-xs">
-                In production, replace with a royalty-free friendly dog image in /public/hero-dog.jpg
-              </p>
+            <div className="w-full max-w-[480px] aspect-[4/4.2] rounded-[32px] border border-border overflow-hidden shadow-sm relative">
+              <img
+                src="/hero-dog.jpg"
+                alt="Friendly rescue dog"
+                className="w-full h-full object-cover rounded-[32px]"
+              />
             </div>
           </div>
         </div>

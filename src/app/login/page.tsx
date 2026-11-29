@@ -42,11 +42,6 @@ function LoginContent() {
     }
   };
 
-  const quickLogin = (demoEmail: string, demoPass: string) => {
-    setEmail(demoEmail);
-    setPassword(demoPass);
-  };
-
   return (
     <main className="flex-1 max-w-md w-full mx-auto px-6 py-12 md:py-16 flex flex-col justify-center">
       <div className="bg-surface border border-border rounded-card p-8 shadow-sm">
@@ -113,49 +108,6 @@ function LoginContent() {
             )}
           </button>
         </form>
-
-        <div className="mt-8 pt-6 border-t border-border">
-          <p className="text-[12px] font-bold text-muted uppercase tracking-[0.1em] mb-3 text-center">
-            Quick Demo Accounts
-          </p>
-          <div className="space-y-2">
-            <button
-              type="button"
-              onClick={() => quickLogin("coordinator1@animalrescue.local", "CoordPass123!")}
-              className="w-full text-left text-xs bg-bg hover:bg-primary-tint border border-border p-2.5 rounded-btn text-ink font-medium transition-colors flex justify-between items-center"
-            >
-              <span>Lead Coordinator (Rohan)</span>
-              <span className="text-primary font-bold">Auto-fill →</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => quickLogin("karma@animalrescue.local", "PartnerPass123!")}
-              className="w-full text-left text-xs bg-bg hover:bg-primary-tint border border-border p-2.5 rounded-btn text-ink font-medium transition-colors flex justify-between items-center"
-            >
-              <span>Karma Foundation Partner</span>
-              <span className="text-primary font-bold">Auto-fill →</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => quickLogin("hopeforpaws@animalrescue.local", "PartnerPass123!")}
-              className="w-full text-left text-xs bg-bg hover:bg-primary-tint border border-border p-2.5 rounded-btn text-ink font-medium transition-colors flex justify-between items-center"
-            >
-              <span>Hope For Paws Partner</span>
-              <span className="text-primary font-bold">Auto-fill →</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => quickLogin("admin@animalrescue.local", "AdminPass123!")}
-              className="w-full text-left text-xs bg-bg hover:bg-primary-tint border border-border p-2.5 rounded-btn text-ink font-medium transition-colors flex justify-between items-center"
-            >
-              <span>System Administrator</span>
-              <span className="text-primary font-bold">Auto-fill →</span>
-            </button>
-          </div>
-        </div>
       </div>
     </main>
   );
