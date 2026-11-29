@@ -1,0 +1,173 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String         @id @default(uuid())
+  displayName  String
+  email        String?        @unique
+  phone        String?
+  passwordHash String
+  role         String         // CITIZEN, COORDINATOR, PARTNER, ADMIN
+  status       String         @default("ACTIVE") // ACTIVE, SUSPENDED, PENDING
+  partnerId    String?        // Link to Partner organization if role is PARTNER
+  partner      Partner?       @relation(fields: [partnerId], references: [id])
+  reports      RescueReport[] @relation("ReporterUser")
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+}
+
+model RescueReport {
+  id                  String         @id @default(uuid())
+  caseId              String         @unique // e.g. TKT-61823
+  reporterId          String?
+  reporter            User?          @relation("ReporterUser", fields: [reporterId], references: [id])
+  reporterContact     String?        // Private contact (phone or email)
+  trackingTokenHash   String         // Hash of tracking token for public access
+  category            String         // dog, cat, cattle, bird, other_domestic, wildlife, unknown
+  description         String
+  locationText        String         // General location or landmark
+  landmark            String?
+  lat                 Float?
+  lng                 Float?
+  photoRef            String?        // Local filename in uploads/
+  urgencyHints        String         // JSON array of strings e.g. ["bleeding", "cannot_move"]
+  urgencyLevel        String         // Reporter view: LOW, MEDIUM, HIGH
+  officialUrgency     String?        // Coordinator view: LOW, MEDIUM, HIGH, CRITICAL
+  status              String         @default("SUBMITTED") 
+  // SUBMITTED, UNDER_REVIEW, VERIFIED, ASSIGNED, IN_PROGRESS, REFERRED, RESOLVED, CLOSED
+  possibleDuplicateOf String?        // Case ID of potential duplicate
+  idempotencyKey      String?        @unique
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+  statusHistory       StatusHistory[]
+  assignments         Assignment[]
+  outcome             Outcome?
+  aiSuggestions       AiSuggestion[]
+  notifications       Notification[]
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([category])
+}
+
+model Partner {
+  id                 String         @id @default(uuid())
+  organisationName   String
+  type               String         // "Rescue organisation", "Veterinary clinic", "Shelter", etc.
+  serviceAreas       String         // Comma-separated or JSON
+  capabilities       String         // Comma-separated or JSON (dogs, cats, wildlife, etc.)
+  approvedContacts   String         // Official public contacts
+  verificationStatus String         @default("Verified") // Verified, Pending, Outdated, Rejected
+  lastVerifiedDate   DateTime       @default(now())
+  active             Boolean        @default(true)
+  availabilityStatus String         @default("AVAILABLE") // AVAILABLE, BUSY, OFFLINE (J2)
+  capacity           Int            @default(5)
+  availabilityUpdated DateTime      @default(now())
+  users              User[]
+  assignments        Assignment[]
+  fosterListings     FosterListing[]
+}
+
+model Assignment {
+  id              String       @id @default(uuid())
+  caseId          String
+  report          RescueReport @relation(fields: [caseId], references: [caseId])
+  partnerId       String
+  partner         Partner      @relation(fields: [partnerId], references: [id])
+  assignedAt      DateTime     @default(now())
+  acceptanceState String       @default("PENDING") // PENDING, ACCEPTED, DECLINED
+  declineReason   String?
+  notes           String?
+}
+
+model StatusHistory {
+  id              String       @id @default(uuid())
+  caseId          String
+  report          RescueReport @relation(fields: [caseId], references: [caseId])
+  oldStatus       String
+  newStatus       String
+  timestamp       DateTime     @default(now())
+  updatedByUserId String?
+  role            String
+  note            String?
+}
+
+model Outcome {
+  id              String       @id @default(uuid())
+  caseId          String       @unique
+  report          RescueReport @relation(fields: [caseId], references: [caseId])
+  category        String       // Rescued, Treated on Site, Shelter Admitted, Wildlife Released, Deceased, False Alarm, Unable to Locate
+  closedAt        DateTime     @default(now())
+  authorisedNote  String
+  referralDetails String?
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  actorId    String?
+  action     String   // STATUS_CHANGE, ASSIGNMENT, CLOSE, DUPLICATE_FLAG, USER_ROLE_CHANGE, etc.
+  entityType String   // REPORT, ASSIGNMENT, USER, PARTNER
+  entityId   String
+  metadata   String?  // JSON string
+  timestamp  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([timestamp])
+}
+
+model AiSuggestion {
+  id            String       @id @default(uuid())
+  caseId        String
+  report        RescueReport @relation(fields: [caseId], references: [caseId])
+  type          String       // CATEGORY_CLASSIFICATION, DUPLICATE_DETECTION, REFERRAL_RECOMMENDATION
+  payload       String       // JSON payload
+  confidence    Float
+  provider      String       // rule-based-offline, gemini-flash, etc.
+  humanDecision String       @default("PENDING") // PENDING, ACCEPTED, OVERRIDDEN
+  decidedBy     String?
+  createdAt     DateTime     @default(now())
+}
+
+model Notification {
+  id        String        @id @default(uuid())
+  userId    String?
+  caseId    String?
+  report    RescueReport? @relation(fields: [caseId], references: [caseId])
+  channel   String        // IN_APP, EMAIL_STUB, SMS_STUB
+  event     String        // REPORT_RECEIVED, STATUS_CHANGED, ASSIGNED, DECLINED
+  payload   String        // JSON details
+  status    String        @default("SENT") // PENDING, SENT, FAILED
+  createdAt DateTime      @default(now())
+}
+
+model FosterListing {
+  id          String   @id @default(uuid())
+  partnerId   String
+  partner     Partner  @relation(fields: [partnerId], references: [id])
+  animalName  String
+  category    String
+  description String
+  photoRef    String?
+  status      String   @default("APPROVED") // PENDING, APPROVED, REJECTED, ADOPTED
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  inquiries   FosterInquiry[]
+}
+
+model FosterInquiry {
+  id            String        @id @default(uuid())
+  listingId     String
+  listing       FosterListing @relation(fields: [listingId], references: [id])
+  applicantName String
+  contact       String
+  message       String
+  status        String        @default("NEW")
+  createdAt     DateTime      @default(now())
+}
